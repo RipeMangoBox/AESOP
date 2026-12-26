@@ -89,7 +89,15 @@ The script reports reconstruction, given-motion generation and joint generation 
 
 ## Training
 
-The [training recipe](docs/training.md) describes the architecture, optimization schedule and pair construction. This release provides the base training data downloader. It does not include training or pair generation scripts.
+The [training recipe](docs/training.md) summarizes the architecture and optimization schedule, and the [DPA and IPA pair construction guide](docs/augmentation.md) documents direction-paired and intensity-paired camera augmentation.
+
+To build the DPA and IPA training/dev pairs from the downloaded training split and released autoencoder:
+
+```bash
+python -m aesop.augmentation build --out results/pairs
+```
+
+Full threshold calibration (`calibrate`), end-to-end source mining (`mine`), optional CLIP prompt encoding (`--clip-text`), and the `PairDataset` loader are detailed in [docs/augmentation.md](docs/augmentation.md). This release provides data downloading and pair construction; full training loop scripts are not included.
 
 ## Citation
 
