@@ -4,7 +4,7 @@ The public split contains 162,760 training sequences and 4,053 pure-test sequenc
 
 Download the five training modalities with `python scripts/download.py train`. The [AESOP training split](https://huggingface.co/datasets/RipeMangoBox/AESOP-Train) contains human motion, camera poses, intrinsics and two CLIP caption features. The files retain their original Pulp Motion contents and paths. To select the same IDs directly from [Pulp Motion](https://huggingface.co/datasets/robin-courant/pulpmotion-data), run `python scripts/download.py train --upstream` instead.
 
-Allow 44.37 GB for the selected files in addition to the cached archives. Both sources provide the five base modalities. Continuation pairs can be built from these files using `python -m aesop.augmentation` (see the [DPA and IPA construction guide](augmentation.md)).
+Allow 44.37 GB for the selected files in addition to the cached archives. Both sources provide the five base modalities. Continuation pairs are available pre-built at [AESOP-Augmentation](https://huggingface.co/datasets/RipeMangoBox/AESOP-Augmentation) or can be constructed locally using `python -m aesop.augmentation` (see the [DPA and IPA construction guide](augmentation.md)).
 
 ## Optimization
 
@@ -25,4 +25,4 @@ Both encoders are noncausal. Four frames form one latent time step. Human and ca
 
 ## Pair construction
 
-The continuation data use 601 direction sources (DPA), 8,000 translation-active sources (IPA active), and 2,000 low-translation sources (IPA null), plus 1,000 active and 500 null development sources. Pair members share flow time, noise, human context, and the text-drop decision. See the [DPA and IPA construction guide](augmentation.md) for pair generation, calibration, mining, and `PairDataset` usage. The released inference checkpoint already incorporates both continuations.
+The continuation data use 601 direction sources (DPA), 8,000 translation-active sources (IPA active), and 2,000 low-translation sources (IPA null), plus 1,000 active and 500 null development sources (21,101 comparisons total). Pair members share flow time, noise, human context, and the text-drop decision. Download the pre-built pairs from [AESOP-Augmentation](https://huggingface.co/datasets/RipeMangoBox/AESOP-Augmentation) or see the [DPA and IPA construction guide](augmentation.md) for local building, calibration, mining, and `PairDataset` usage. The released inference checkpoint already incorporates both continuations.

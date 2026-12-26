@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 
 from .build import build, read_manifest
-from .calibrate import calibrate
+from .calibrate import calibrate, load_calibration
 from .mine import mine
 from .screen import load_ae
 
@@ -38,6 +38,11 @@ def main():
     )
     replay.add_argument("--manifest", type=Path, default=SPLITS / "augmentation.tsv")
     replay.add_argument(
+        "--calibration",
+        type=Path,
+        help="Optional calibration JSON from calibrate (defaults to paper IPA thresholds)",
+    )
+    replay.add_argument(
         "--clip-text",
         action="store_true",
         help="Also encode DPA prompts with OpenAI CLIP",
@@ -48,6 +53,11 @@ def main():
     )
     screen = commands.add_parser(
         "mine", help="Calibrate thresholds and select DPA and IPA sources"
+    )
+    screen.add_argument(
+        "--calibration",
+        type=Path,
+        help="Optional calibration JSON from calibrate (calibrates from scratch if omitted)",
     )
     for cmd in (cal, screen):
         cmd.add_argument(
@@ -71,7 +81,17 @@ def main():
     if args.command == "build":
         ae = load_ae(args.weights)
         rows = read_manifest(args.manifest, train_ids)
-        counts = build(rows, args.data, args.out, ae, clip_text=args.clip_text)
+        thresholds = (
+            load_calibration(args.calibration)["ipa"] if args.calibration else None
+        )
+        counts = build(
+            rows,
+            args.data,
+            args.out,
+            ae,
+            clip_text=args.clip_text,
+            thresholds=thresholds,
+        )
         print(json.dumps(counts, indent=2))
         return
 
@@ -87,8 +107,14 @@ def main():
             stream.write("\n")
         print(json.dumps(result, indent=2, sort_keys=True))
     else:
+        calibration = load_calibration(args.calibration) if args.calibration else None
         rows, summary = mine(
-            train_ids, args.data, captions, args.weights, workers=args.workers
+            train_ids,
+            args.data,
+            captions,
+            args.weights,
+            workers=args.workers,
+            calibration=calibration,
         )
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("x") as out:

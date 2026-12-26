@@ -35,7 +35,7 @@ def read_manifest(path, train_ids):
     return rows
 
 
-def targets(shot, sid, kind):
+def targets(shot, sid, kind, *, thresholds=None):
     """A pair is factual vs one target. Low and high are separate comparisons."""
     cameras = {"factual": shot.camera}
     if kind in dpa.SIGN:
@@ -50,7 +50,8 @@ def targets(shot, sid, kind):
             "pairs": [{"target": "opposite", "intensity": 1.0}],
         }
 
-    if ipa.source_kind(shot) != kind:
+    active_path = ipa.ACTIVE_PATH if thresholds is None else thresholds["active_path_m"]
+    if ipa.source_kind(shot, active_path=active_path) != kind:
         raise ValueError(f"{sid} failed the {kind} source gates")
     metadata = {"camera_text": f"caption_cam_clip/seq/{sid}.npy"}
     if kind == "null":
@@ -59,7 +60,7 @@ def targets(shot, sid, kind):
             {"target": "factual", "intensity": ipa.null_intensity(sid, 0)}
         ]
     else:
-        variants = ipa.construct(shot, sid)
+        variants = ipa.construct(shot, sid, kind=kind, thresholds=thresholds)
         if variants is None:
             raise ValueError(f"{sid} failed the raw IPA gates")
         metadata["pairs"] = []
@@ -99,7 +100,7 @@ def encode_prompts(output, download_root=None):
 
 
 @torch.inference_mode()
-def build(rows, data, output, ae, *, clip_text=False):
+def build(rows, data, output, ae, *, clip_text=False, thresholds=None):
     """Keep incomplete results out of the requested directory."""
     if output.exists():
         raise FileExistsError(output)
@@ -107,12 +108,12 @@ def build(rows, data, output, ae, *, clip_text=False):
     with TemporaryDirectory(dir=output.parent) as folder:
         staging = Path(folder) / "pairs"
         staging.mkdir()
-        counts = _write(rows, data, staging, ae, clip_text)
+        counts = _write(rows, data, staging, ae, clip_text, thresholds=thresholds)
         staging.rename(output)
     return counts
 
 
-def _write(rows, data, output, ae, clip_text):
+def _write(rows, data, output, ae, clip_text, *, thresholds=None):
     if clip_text:
         encode_prompts(output)
     counts = Counter()
@@ -125,7 +126,7 @@ def _write(rows, data, output, ae, clip_text):
         with (dest / "index.jsonl").open("x") as index:
             for sid, kind in chosen:
                 shot = load_shot(data, sid, ae)
-                cameras, metadata = targets(shot, sid, kind)
+                cameras, metadata = targets(shot, sid, kind, thresholds=thresholds)
                 names = list(cameras)
                 h = shot.human.expand(len(names), -1, -1)
                 _, z = ae.encode_joint(h, torch.stack(list(cameras.values())))

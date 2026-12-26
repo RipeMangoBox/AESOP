@@ -123,9 +123,12 @@ def _run(pool, ids, labels, calibration):
     return rows, {"calibration": calibration, "selected": dict(counts)}
 
 
-def mine(ids, data, captions, weights, *, workers=1):
-    """Calibrate thresholds, scan training sources, and return selected manifest rows."""
-    calibration = calibrate(ids, data, captions, weights, workers=workers)
+def mine(ids, data, captions, weights, *, workers=1, calibration=None):
+    """Calibrate thresholds (or reuse provided ones), scan sources, and return rows."""
+    if calibration is None:
+        calibration = calibrate(ids, data, captions, weights, workers=workers)
+    elif "dpa_mse" not in calibration or "ipa" not in calibration:
+        raise ValueError("Calibration must include both ipa and dpa_mse entries")
     labels = dpa.caption_labels(captions, ids)
     if workers == 1:
         _init_worker(data, weights)

@@ -253,3 +253,33 @@ class AugmentationTests(unittest.TestCase):
             dpa.construct(truck_shot, "truck_right", lambda pair: pair, mse_gate=1e-6)
         )
         self.assertTrue(callable(mine.mine))
+
+        with TemporaryDirectory() as root:
+            cal_path = Path(root) / "calibration.json"
+            payload = {"ipa": thresholds, "dpa_mse": {"threshold": 0.012, "q995": 0.006, "count": 10}}
+            cal_path.write_text(json.dumps(payload))
+            loaded = calibrate.load_calibration(cal_path)
+            self.assertEqual(loaded["ipa"], thresholds)
+            self.assertAlmostEqual(loaded["dpa_mse"]["threshold"], 0.012)
+
+            bad_path = Path(root) / "bad.json"
+            bad_path.write_text(json.dumps({"ipa": {"active_path_m": 0.4}}))
+            with self.assertRaises(ValueError):
+                calibrate.load_calibration(bad_path)
+
+            cameras, _ = targets(active_shot, "sample", "active", thresholds=thresholds)
+            self.assertEqual(set(cameras), {"factual", "low", "high"})
+            with self.assertRaises(ValueError):
+                targets(active_shot, "sample", "active", thresholds=tight)
+
+            data = Path(root) / "data"
+            h, p, k = example("dolly")
+            for role in ("smpl_rifke", "traj", "intrinsics"):
+                (data / role).mkdir(parents=True)
+            np.save(data / "smpl_rifke/sample.npy", h.numpy())
+            np.save(data / "intrinsics/sample.npy", k.numpy())
+            np.savetxt(data / "traj/sample.txt", p[:, :3].reshape(-1, 12).numpy())
+            build([("sample", "train", "active")], data, Path(root) / "ok", self.ae, thresholds=thresholds)
+            with self.assertRaises(ValueError):
+                build([("sample", "train", "active")], data, Path(root) / "fail", self.ae, thresholds=tight)
+            self.assertFalse((Path(root) / "fail").exists())

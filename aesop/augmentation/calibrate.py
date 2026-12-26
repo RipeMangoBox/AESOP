@@ -91,6 +91,29 @@ def mse_threshold(values):
     return max(1e-6, 2 * quantile(values, 0.995))
 
 
+def load_calibration(path):
+    """Load and validate a calibration JSON produced by calibrate."""
+    data = json.loads(Path(path).read_text())
+    if not isinstance(data, dict) or not isinstance(data.get("ipa"), dict):
+        raise ValueError(f"Invalid calibration file (missing ipa thresholds): {path}")
+    required = ("active_path_m", "distance_max_m", *ipa.DYNAMICS)
+    missing = [key for key in required if key not in data["ipa"]]
+    if missing:
+        raise ValueError(f"Calibration file missing IPA keys: {', '.join(missing)}")
+    ipa_values = {key: float(data["ipa"][key]) for key in required}
+    if any(not torch.isfinite(torch.tensor(v)) or v <= 0 for v in ipa_values.values()):
+        raise ValueError(f"Non-positive or non-finite IPA threshold in {path}")
+    result = {"ipa": ipa_values}
+    if "dpa_mse" in data:
+        if not isinstance(data["dpa_mse"], dict) or "threshold" not in data["dpa_mse"]:
+            raise ValueError(f"Invalid dpa_mse section in {path}")
+        threshold = float(data["dpa_mse"]["threshold"])
+        if not torch.isfinite(torch.tensor(threshold)) or threshold <= 0:
+            raise ValueError(f"Non-positive or non-finite DPA MSE threshold in {path}")
+        result["dpa_mse"] = {**data["dpa_mse"], "threshold": threshold}
+    return result
+
+
 @torch.inference_mode()
 def _measure_row(task):
     sid, need_response, need_pilot = task
