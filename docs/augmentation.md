@@ -9,15 +9,15 @@ You can either download the pre-built paper split directly from Hugging Face, re
 
 ## Download pre-built pairs (recommended)
 
-The published split is available on Hugging Face at [RipeMangoBox/AESOP-Augmentation](https://huggingface.co/datasets/RipeMangoBox/AESOP-Augmentation). It follows the paper's formal source manifest ([`splits/augmentation.tsv`](../splits/augmentation.tsv)) and contains **21,101 comparisons** in total, including Camera14 targets, unnormalized Camera64 latents encoded by the released `checkpoints/aesop.pt` autoencoder, intensity labels, and pair metadata (plus precomputed CLIP prompt tokens for DPA).
+The published split is available on Hugging Face under [`RipeMangoBox/AESOP-Train/augmentation`](https://huggingface.co/datasets/RipeMangoBox/AESOP-Train/tree/main/augmentation). It follows the paper's formal source manifest ([`splits/augmentation.tsv`](../splits/augmentation.tsv)) and contains **21,101 comparisons** in total, including Camera14 targets, unnormalized Camera64 latents encoded by the released `checkpoints/aesop.pt` autoencoder, intensity labels, and pair metadata (plus precomputed CLIP prompt tokens for DPA).
 
 | Archive | Sources | Comparisons | Size | Contents |
 | --- | ---: | ---: | ---: | --- |
-| `dpa.zip` | 601 | 601 (train) | 14.7 MB | Factual & opposite Camera14/Camera64 targets, paired prompts, and `prompts.npz` |
-| `ipa.zip` | 11,500 | 18,000 train + 2,500 dev | 375.8 MB | Active (`factual`/`low`/`high`) and null (`factual`) Camera14/Camera64 targets and intensity labels |
+| `augmentation/dpa.zip` | 601 | 601 (train) | 14.7 MB | Factual & opposite Camera14/Camera64 targets, paired prompts, and `prompts.npz` |
+| `augmentation/ipa.zip` | 11,500 | 18,000 train + 2,500 dev | 375.8 MB | Active (`factual`/`low`/`high`) and null (`factual`) Camera14/Camera64 targets and intensity labels |
 
 ```bash
-hf download RipeMangoBox/AESOP-Augmentation --repo-type dataset --local-dir augmentation
+hf download RipeMangoBox/AESOP-Train --repo-type dataset --include "augmentation/*" --local-dir .
 cd augmentation
 sha256sum -c SHA256SUMS
 unzip dpa.zip

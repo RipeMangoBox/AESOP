@@ -13,7 +13,7 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2609.37229-b31b1b.svg)](https://arxiv.org/abs/2609.37229)
 [![Project](https://img.shields.io/badge/Project-Page-389B9C)](https://ripemangobox.github.io/AESOP/)
 [![Checkpoints](https://img.shields.io/badge/Hugging%20Face-Checkpoints-ffd21e)](https://huggingface.co/RipeMangoBox/AESOP)
-[![Augmentation](https://img.shields.io/badge/Hugging%20Face-Augmentation-ffd21e)](https://huggingface.co/datasets/RipeMangoBox/AESOP-Augmentation)
+[![Dataset](https://img.shields.io/badge/Hugging%20Face-Training%20%26%20Augmentation-ffd21e)](https://huggingface.co/datasets/RipeMangoBox/AESOP-Train)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ![AESOP camera generation, joint generation and translation control](assets/teaser.png)
@@ -93,7 +93,7 @@ The script reports reconstruction, given-motion generation and joint generation 
 
 The [training recipe](docs/training.md) summarizes the architecture and optimization schedule, and the [DPA and IPA pair construction guide](docs/augmentation.md) documents direction-paired and intensity-paired camera augmentation.
 
-Pre-built DPA and IPA pairs for the published split (21,101 comparisons across `dpa.zip`, 601 sources / 14.7 MB, and `ipa.zip`, 11,500 sources / 375.8 MB, with Camera14 targets, Camera64 latents encoded by `checkpoints/aesop.pt`, intensity labels, and pair metadata) are available at [AESOP-Augmentation](https://huggingface.co/datasets/RipeMangoBox/AESOP-Augmentation).
+Pre-built DPA and IPA pairs for the published split (21,101 comparisons across `augmentation/dpa.zip`, 601 sources / 14.7 MB, and `augmentation/ipa.zip`, 11,500 sources / 375.8 MB, with Camera14 targets, Camera64 latents encoded by `checkpoints/aesop.pt`, intensity labels, and pair metadata) are hosted under [`AESOP-Train/augmentation`](https://huggingface.co/datasets/RipeMangoBox/AESOP-Train/tree/main/augmentation).
 
 To rebuild the published split locally from the downloaded training data and released autoencoder:
 
@@ -105,7 +105,7 @@ Downloading the pre-built archives, re-calibrating (`calibrate`), re-screening w
 
 ## License
 
-This repository is released under the [MIT License](LICENSE). The derived datasets ([AESOP-Train](https://huggingface.co/datasets/RipeMangoBox/AESOP-Train), [AESOP-PureTest](https://huggingface.co/datasets/RipeMangoBox/AESOP-PureTest), and [AESOP-Augmentation](https://huggingface.co/datasets/RipeMangoBox/AESOP-Augmentation)) follow the MIT License of [Pulp Motion](https://huggingface.co/datasets/robin-courant/pulpmotion-data). Third-party evaluation assets (such as SMPL) remain subject to their respective licenses.
+This repository is released under the [MIT License](LICENSE). The derived datasets ([AESOP-Train](https://huggingface.co/datasets/RipeMangoBox/AESOP-Train) and [AESOP-PureTest](https://huggingface.co/datasets/RipeMangoBox/AESOP-PureTest)) follow the MIT License of [Pulp Motion](https://huggingface.co/datasets/robin-courant/pulpmotion-data). Third-party evaluation assets (such as SMPL) remain subject to their respective licenses.
 
 ## Citation
 
